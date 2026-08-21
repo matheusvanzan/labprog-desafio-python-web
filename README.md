@@ -63,7 +63,17 @@ Flask mínima funcionando e sendo testada com `requests`.
    ```
 
 2. Publique a porta local em uma URL pública: na mesma rede do painel, ou
-   com algum serviço de túnel/DNS (pesquise as opções disponíveis).
+   com algum serviço de túnel/DNS (pesquise as opções disponíveis). Se o
+   painel estiver em outra máquina na mesma rede, rode sua API com
+   `host='0.0.0.0'` (e não apenas `port=...`) para que ela aceite conexões
+   vindas de outros computadores, não só do `localhost`:
+
+   ```python
+   app.run(host='0.0.0.0', port=5001)
+   ```
+
+   Pode ser necessário também liberar a porta no firewall da máquina que
+   está rodando a API.
 3. Salve essa URL na página `/config` do painel. É a URL base da sua API
    (por exemplo `https://grupo1.exemplo.com`), sem nenhum caminho como
    `/products` ou `/health` no final:
