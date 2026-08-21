@@ -76,6 +76,35 @@ interface nem precisar de nenhum ajuste no frontend.
 
 `GET /health` deve responder com `"group": 1` e `"api": "store"`.
 
+**Campos dos objetos**
+
+`Product`:
+
+| Campo | Tipo | Observações |
+| --- | --- | --- |
+| `id` | número inteiro | gerado pela API |
+| `name` | texto | |
+| `price` | número decimal | |
+| `stock` | número inteiro | |
+
+`Cart`:
+
+| Campo | Tipo | Observações |
+| --- | --- | --- |
+| `items` | lista de `CartItem` | |
+| `total_items` | número inteiro | soma das quantidades |
+| `total_price` | número decimal | soma dos `subtotal` |
+
+`CartItem`:
+
+| Campo | Tipo | Observações |
+| --- | --- | --- |
+| `product_id` | número inteiro | id do `Product` |
+| `name` | texto | copiado do `Product` |
+| `quantity` | número inteiro | |
+| `unit_price` | número decimal | copiado do `Product.price` |
+| `subtotal` | número decimal | `unit_price * quantity` |
+
 ### `GET /products`
 
 Retorna `200` com uma lista:
@@ -128,6 +157,37 @@ Esvazia o carrinho e retorna sua representação vazia com `200`.
 <summary><strong>Grupo 2: Restaurante</strong></summary>
 
 `GET /health` deve responder com `"group": 2` e o valor de `api` combinado para este grupo.
+
+**Campos dos objetos**
+
+`MenuItem`:
+
+| Campo | Tipo | Observações |
+| --- | --- | --- |
+| `id` | número inteiro | gerado pela API |
+| `name` | texto | |
+| `price` | número decimal | |
+| `category` | texto | |
+
+`Order`:
+
+| Campo | Tipo | Observações |
+| --- | --- | --- |
+| `id` | número inteiro | gerado pela API |
+| `table` | número inteiro | |
+| `items` | lista de `OrderItem` | |
+| `total` | número decimal | soma dos `subtotal` |
+| `status` | texto | `received`, `preparing`, `ready` ou `delivered` |
+
+`OrderItem`:
+
+| Campo | Tipo | Observações |
+| --- | --- | --- |
+| `menu_item_id` | número inteiro | id do `MenuItem` |
+| `name` | texto | copiado do `MenuItem` |
+| `quantity` | número inteiro | |
+| `unit_price` | número decimal | copiado do `MenuItem.price` |
+| `subtotal` | número decimal | `unit_price * quantity` |
 
 ### `GET /menu`
 
@@ -211,6 +271,27 @@ Estados: `received`, `preparing`, `ready` e `delivered`. Não é permitido volta
 
 `GET /health` deve responder com `"group": 3` e o valor de `api` combinado para este grupo.
 
+**Campos dos objetos**
+
+`Slot`:
+
+| Campo | Tipo | Observações |
+| --- | --- | --- |
+| `date` | texto | formato `AAAA-MM-DD` |
+| `time` | texto | formato `HH:MM` |
+| `professional` | texto | |
+| `available` | booleano | |
+
+`Appointment`:
+
+| Campo | Tipo | Observações |
+| --- | --- | --- |
+| `id` | número inteiro | gerado pela API |
+| `professional` | texto | |
+| `date` | texto | formato `AAAA-MM-DD` |
+| `time` | texto | formato `HH:MM` |
+| `patient` | texto | |
+
 ### `GET /slots`
 
 Aceita `date` e `professional` como query parameters.
@@ -280,6 +361,25 @@ Cancela o agendamento e retorna `204`. Agendamento inexistente retorna `404`.
 
 `GET /health` deve responder com `"group": 4` e o valor de `api` combinado para este grupo.
 
+**Campos dos objetos**
+
+`Book`:
+
+| Campo | Tipo | Observações |
+| --- | --- | --- |
+| `id` | número inteiro | gerado pela API |
+| `title` | texto | |
+| `author` | texto | |
+| `available` | booleano | `false` enquanto estiver emprestado |
+
+`Loan`:
+
+| Campo | Tipo | Observações |
+| --- | --- | --- |
+| `book_id` | número inteiro | id do `Book` |
+| `title` | texto | copiado do `Book` |
+| `user` | texto | quem pegou o livro emprestado |
+
 ### `GET /books`
 
 Aceita `q` para pesquisar por título ou autor.
@@ -323,6 +423,16 @@ Remove o empréstimo e torna o livro disponível. Empréstimo inexistente retorn
 
 `GET /health` deve responder com `"group": 5` e o valor de `api` combinado para este grupo.
 
+**Campos dos objetos**
+
+`Product`:
+
+| Campo | Tipo | Observações |
+| --- | --- | --- |
+| `id` | número inteiro | gerado pela API |
+| `name` | texto | |
+| `stock` | número inteiro | |
+
 ### `GET /products`
 
 ```json
@@ -361,6 +471,17 @@ Retira unidades e retorna o produto atualizado. Estoque insuficiente retorna `40
 <summary><strong>Grupo 6: Quadro de tarefas</strong></summary>
 
 `GET /health` deve responder com `"group": 6` e o valor de `api` combinado para este grupo.
+
+**Campos dos objetos**
+
+`Task`:
+
+| Campo | Tipo | Observações |
+| --- | --- | --- |
+| `id` | número inteiro | gerado pela API |
+| `title` | texto | |
+| `description` | texto | |
+| `status` | texto | `todo`, `doing` ou `done` |
 
 ### `GET /tasks`
 
