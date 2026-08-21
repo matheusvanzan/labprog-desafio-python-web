@@ -32,8 +32,6 @@
     .brand-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 10px; background: white; color: var(--blue); font-weight: 900; font-size: 20px; }
     .brand h1 { margin: 0; font-size: 23px; }
     .brand p { margin: 3px 0 0; opacity: .85; font-size: 13px; }
-    .live { padding: 9px 14px; border: 1px solid rgba(255,255,255,.35); border-radius: 9px; font-size: 13px; }
-    .live::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: #49df85; }
     .layout { min-height: calc(100vh - 76px); display: grid; grid-template-columns: 310px 1fr; }
     .sidebar { padding: 22px 18px; border-right: 1px solid var(--line); background: white; }
     .sidebar h2 { margin: 0; font-size: 20px; }
@@ -75,6 +73,7 @@
     .endpoint { display: flex; align-items: center; gap: 7px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
     .endpoint::before { content: '○'; color: #9ba5b5; font-size: 15px; }
     .endpoint.ok::before { content: '✓'; color: var(--green); font-weight: 900; }
+    .endpoint.fail::before { content: '✕'; color: var(--red); font-weight: 900; }
     .workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: 15px; }
     .panel { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: white; box-shadow: var(--shadow); }
     .panel-head { margin-bottom: 13px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -83,7 +82,6 @@
     .grid { display: grid; gap: 12px; }
     .product-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
     .product { overflow: hidden; border: 1px solid var(--line); border-radius: 10px; }
-    .product-image { height: 96px; display: grid; place-items: center; background: linear-gradient(135deg, #f3f6fb, #e6edf8); font-size: 44px; }
     .product-body { padding: 12px; }
     .product h4 { margin: 0 0 5px; }
     .price { margin: 0 0 10px; color: var(--blue-dark); font-weight: 800; }
@@ -115,7 +113,6 @@
 <body>
   <header class="topbar">
     <div class="brand"><div class="brand-icon">&lt;/&gt;</div><div><h1>Python Web Lab</h1><p>Ambiente de APIs · Interação em tempo real</p></div></div>
-    <div class="live">Aula ao vivo</div>
   </header>
   <div class="layout">
     <aside class="sidebar">
@@ -131,10 +128,9 @@
       </div>
       <section class="connection">
         <div>
-          <label>URL da API</label>
-          <div class="url-row"><input id="api-url" placeholder="https://sua-api.trycloudflare.com"><button id="connect-button" class="btn">Salvar e conectar</button></div>
-          <label style="margin-top: 12px">Código de alteração do grupo</label>
-          <div class="url-row"><input id="api-code" type="password" placeholder="Código fornecido ao grupo"><button id="clear-button" class="btn danger">Remover URL</button></div>
+          <label>URL da API em uso</label>
+          <p id="active-url" class="muted" style="margin: 0"></p>
+          <p class="muted" style="margin-top: 8px; font-size: 12px">Para configurar a URL de um grupo, acesse <code>/config</code>.</p>
         </div>
         <div><label>Endpoints do contrato</label><div id="endpoint-list" class="endpoint-list"></div></div>
       </section>
@@ -156,13 +152,34 @@
       { id: 6, name: 'Tarefas', icon: '✅', description: 'Quadro Kanban com fluxo de tarefas', endpoints: ['GET /health', 'GET /tasks', 'POST /tasks', 'PATCH /tasks/{id}', 'DELETE /tasks/{id}'] },
     ];
     const defaultUrls = { 1: 'http://127.0.0.1:5001', 2: 'http://127.0.0.1:5002', 3: 'http://127.0.0.1:5003', 4: 'http://127.0.0.1:5004', 5: 'http://127.0.0.1:5005', 6: 'http://127.0.0.1:5006' };
-    const state = { selected: 1, urls: {}, statuses: {}, lastResponse: null };
+    const state = { selected: 1, urls: {}, statuses: {}, endpointStatus: {}, lastResponse: null };
 
     const $ = selector => document.querySelector(selector);
     const money = value => Number(value || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[char]));
     const currentGroup = () => groups.find(group => group.id === state.selected);
-    const baseUrl = () => (state.urls[state.selected] || '').replace(/\/$/, '');
+    const baseUrl = () => (state.urls[state.selected] || defaultUrls[state.selected] || '').replace(/\/$/, '');
+
+    function endpointPattern(endpointPath) {
+      const escaped = endpointPath.split(/(\{[^}]+\})/).map(part => part.startsWith('{') ? '[^/]+' : part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('');
+      return new RegExp(`^${escaped}$`);
+    }
+
+    function matchEndpoint(method, path) {
+      const [cleanPath] = path.split('?');
+      return currentGroup().endpoints.find(endpoint => {
+        const [endpointMethod, endpointPath] = endpoint.split(' ');
+        return endpointMethod === method && endpointPattern(endpointPath).test(cleanPath);
+      });
+    }
+
+    function markEndpoint(method, path, success) {
+      const endpoint = matchEndpoint(method, path);
+      if (!endpoint) return;
+      state.endpointStatus[state.selected] = state.endpointStatus[state.selected] || {};
+      state.endpointStatus[state.selected][endpoint] = success;
+      renderEndpointList();
+    }
 
     function toast(message) {
       const element = $('#toast'); element.textContent = message; element.classList.add('show');
@@ -193,12 +210,24 @@
       $('#page-icon').textContent = group.icon;
       $('#page-name').textContent = `Grupo ${group.id} · ${group.name}`;
       $('#page-description').textContent = group.description;
-      $('#api-url').value = state.urls[group.id] || '';
-      $('#api-url').placeholder = defaultUrls[group.id];
-      $('#api-code').value = '';
-      $('#endpoint-list').innerHTML = group.endpoints.map(endpoint => `<span class="endpoint ${state.statuses[group.id] === 'connected' ? 'ok' : ''}">${endpoint}</span>`).join('');
+      $('#active-url').textContent = state.urls[group.id] ? baseUrl() : `${baseUrl()} (padrão, nenhuma URL salva)`;
+      renderEndpointList();
+      renderBadge();
+    }
+
+    function renderEndpointList() {
+      const group = currentGroup();
+      const statuses = state.endpointStatus[group.id] || {};
+      $('#endpoint-list').innerHTML = group.endpoints.map(endpoint => {
+        const result = statuses[endpoint];
+        const cls = result === true ? 'ok' : result === false ? 'fail' : '';
+        return `<span class="endpoint ${cls}">${endpoint}</span>`;
+      }).join('');
+    }
+
+    function renderBadge() {
       const badge = $('#api-badge');
-      const status = state.statuses[group.id];
+      const status = state.statuses[state.selected];
       badge.className = `badge ${status || ''}`;
       badge.textContent = status === 'connected' ? '● API conectada' : status === 'error' ? '● Erro na API' : 'API não verificada';
     }
@@ -214,9 +243,11 @@
         try { data = text ? JSON.parse(text) : null; } catch { data = text; }
         showResponse(method, path, response.status, data, Math.round(performance.now() - start));
         if (!response.ok) throw new Error(data?.error || `HTTP ${response.status}`);
+        markEndpoint(method, path, true);
         return data;
       } catch (error) {
         if (!state.lastResponse || state.lastResponse.path !== path) showResponse(method, path, 'Falha', { error: error.message }, Math.round(performance.now() - start));
+        markEndpoint(method, path, false);
         throw error;
       }
     }
@@ -228,48 +259,10 @@
       $('#response-view').textContent = data === null ? '(sem conteúdo)' : typeof data === 'string' ? data : JSON.stringify(data, null, 2);
     }
 
-    async function connect() {
-      const url = $('#api-url').value.trim().replace(/\/$/, '');
-      const code = $('#api-code').value.trim();
-      if (!url) { toast('Informe a URL da API.'); return; }
-      if (!code) { toast('Informe o código de alteração do grupo.'); return; }
-
-      try {
-        const response = await fetch(`/api/groups/${state.selected}/url`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url, code }) });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
-        state.urls[state.selected] = data.url || '';
-      } catch (error) {
-        toast(`Não foi possível salvar a URL: ${error.message}`);
-        return;
-      }
-
-      try {
-        await api('/health'); state.statuses[state.selected] = 'connected'; toast('API conectada com sucesso.');
-      } catch { state.statuses[state.selected] = 'error'; toast('URL salva, mas /health falhou. Verifique a URL e o CORS.'); }
-      renderSidebar(); renderHeader(); await renderWidget();
-    }
-
-    async function clearUrl() {
-      const code = $('#api-code').value.trim();
-      if (!code) { toast('Informe o código de alteração do grupo.'); return; }
-
-      try {
-        const response = await fetch(`/api/groups/${state.selected}/url`, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
-        state.urls[state.selected] = '';
-        state.statuses[state.selected] = 'waiting';
-        toast('URL removida.');
-      } catch (error) {
-        toast(`Não foi possível remover a URL: ${error.message}`);
-        return;
-      }
-      renderSidebar(); renderHeader(); await renderWidget();
-    }
-
     async function selectGroup(id) {
-      state.selected = id; renderSidebar(); renderHeader(); await renderWidget();
+      state.selected = id;
+      await loadGroupsFromServer();
+      renderSidebar(); renderHeader(); await renderWidget();
     }
 
     function widgetShell(title, content, actions = '') {
@@ -278,6 +271,15 @@
 
     async function renderWidget() {
       $('#widget').innerHTML = widgetShell('Carregando', '<div class="empty">Consultando a API...</div>');
+
+      try {
+        await api('/health');
+        state.statuses[state.selected] = 'connected';
+      } catch {
+        state.statuses[state.selected] = 'error';
+      }
+      renderSidebar(); renderBadge();
+
       try {
         if (state.selected === 1) await renderStore();
         if (state.selected === 2) await renderRestaurant();
@@ -292,7 +294,7 @@
 
     async function renderStore() {
       const [products, cart] = await Promise.all([api('/products'), api('/cart')]);
-      const productCards = products.map((product, index) => `<article class="product"><div class="product-image">${['🎧','🎒','⌚','💻'][index % 4]}</div><div class="product-body"><h4>${escapeHtml(product.name)}</h4><p class="price">${money(product.price)}</p><button class="btn add-product" data-id="${product.id}">Adicionar</button></div></article>`).join('');
+      const productCards = products.map(product => `<article class="product"><div class="product-body"><h4>${escapeHtml(product.name)}</h4><p class="price">${money(product.price)}</p><button class="btn add-product" data-id="${product.id}">Adicionar</button></div></article>`).join('');
       const cartItems = cart.items.length ? cart.items.map(item => `<div class="list-item"><div><h4>${escapeHtml(item.name)}</h4><p>${item.quantity} × ${money(item.unit_price)}</p></div><div><strong>${money(item.subtotal)}</strong> <button class="btn danger small remove-cart" data-id="${item.product_id}">Remover</button></div></div>`).join('') : '<div class="empty">O carrinho está vazio.</div>';
       $('#widget').innerHTML = `<div class="split">${widgetShell('Produtos', `<div class="grid product-grid">${productCards}</div>`, '<button class="btn secondary small" id="refresh-store">Atualizar</button>')}${widgetShell(`Carrinho · ${cart.total_items} item(ns)`, `<div class="list">${cartItems}</div><div class="total"><span>Total</span><span>${money(cart.total_price)}</span></div>`, '<button class="btn danger small" id="clear-cart">Limpar</button>')}</div>`;
       document.querySelectorAll('.add-product').forEach(button => button.onclick = async () => { await api('/cart/items', { method: 'POST', body: JSON.stringify({ product_id: Number(button.dataset.id), quantity: 1 }) }); await renderStore(); });
@@ -355,15 +357,18 @@
       document.querySelectorAll('.delete-task').forEach(button => button.onclick = async () => { await api(`/tasks/${button.dataset.id}`, { method: 'DELETE' }); await renderTasks(); });
     }
 
-    $('#connect-button').addEventListener('click', connect);
-    $('#clear-button').addEventListener('click', clearUrl);
-    $('#api-url').addEventListener('keydown', event => { if (event.key === 'Enter') connect(); });
-
     async function init() {
       await loadGroupsFromServer();
       renderSidebar(); renderHeader(); await renderWidget();
     }
     init();
+
+    // Atualiza URLs e status periodicamente, para refletir alterações feitas
+    // por outras pessoas em /config sem precisar recarregar a página.
+    setInterval(async () => {
+      await loadGroupsFromServer();
+      renderSidebar(); renderHeader(); await renderWidget();
+    }, 10000);
   </script>
 </body>
 </html>

@@ -23,17 +23,14 @@ implementação dos outros grupos.
 
 1. O professor mostra o painel funcionando com uma implementação de
    referência, para todo mundo entender o que precisa ser entregue.
-2. Cada grupo recebe o contrato da sua API e um código de alteração único.
+2. Cada grupo recebe o contrato da sua API.
 3. O grupo implementa a API em um único arquivo Python, com os dados em
    memória.
 4. O grupo testa a API localmente (por exemplo, com a biblioteca
    `requests` — veja o exemplo em `exemplo/`).
-5. O grupo publica a porta local em uma URL HTTPS, por exemplo com um
-   túnel do Cloudflare:
-
-   ```bash
-   cloudflared tunnel --url http://localhost:5000
-   ```
+5. O grupo publica a porta local em uma URL HTTPS: rodando na mesma rede
+   local do painel, ou usando algum serviço de túnel/DNS que exponha a
+   porta publicamente (pesquise as opções disponíveis).
 
    As implementações usam `flask-cors`, portanto aceitam chamadas do
    painel. Para restringir a origem:
@@ -42,18 +39,9 @@ implementação dos outros grupos.
    CORS(app, origins=['https://dominio-do-painel.example'])
    ```
 
-6. O grupo salva essa URL no painel, usando o código de alteração
-   recebido do professor:
-
-   ```http
-   PUT /api/groups/{numero_do_grupo}/url
-   Content-Type: application/json
-
-   { "url": "https://sua-api.trycloudflare.com", "code": "codigo-do-grupo" }
-   ```
-
-   Alternativamente, o grupo pode apenas informar a URL ao professor, que
-   cola no widget correspondente.
+6. O grupo salva essa URL na página `/config` do painel (escolhe o
+   próprio grupo em um seletor e cola a URL) — ou apenas informa a URL ao
+   professor, que cola no widget correspondente.
 
 7. O professor abre o widget do grupo no painel, projetado para a turma, e
    usa a miniaplicação normalmente: cadastra produtos, cria pedidos,
@@ -157,7 +145,27 @@ Esvazia o carrinho e retorna sua representação vazia com `200`.
 
 ### `GET /orders`
 
-Retorna a lista de pedidos.
+Retorna `200` com uma lista, no mesmo formato da resposta do `POST /orders`:
+
+```json
+[
+  {
+    "id": 1,
+    "table": 4,
+    "items": [
+      {
+        "menu_item_id": 1,
+        "name": "Hambúrguer",
+        "quantity": 2,
+        "unit_price": 28.00,
+        "subtotal": 56.00
+      }
+    ],
+    "total": 56.00,
+    "status": "received"
+  }
+]
+```
 
 ### `POST /orders`
 
@@ -223,9 +231,23 @@ Aceita `date` e `professional` como query parameters.
 
 ### `GET /appointments`
 
-Retorna a lista de agendamentos.
+Retorna `200` com uma lista:
+
+```json
+[
+  {
+    "id": 1,
+    "professional": "Dra. Ana",
+    "date": "2026-08-25",
+    "time": "14:00",
+    "patient": "Carlos"
+  }
+]
+```
 
 ### `POST /appointments`
+
+Entrada:
 
 ```json
 {
@@ -236,7 +258,19 @@ Retorna a lista de agendamentos.
 }
 ```
 
-Retorna o agendamento com `id` e status `201`. Horário ocupado retorna `409`.
+Resposta `201`, com os mesmos campos da entrada mais o `id`:
+
+```json
+{
+  "id": 1,
+  "professional": "Dra. Ana",
+  "date": "2026-08-25",
+  "time": "14:00",
+  "patient": "Carlos"
+}
+```
+
+Horário ocupado retorna `409`.
 
 ### `DELETE /appointments/{id}`
 
@@ -258,7 +292,13 @@ Aceita `q` para pesquisar por título ou autor.
 
 ### `GET /loans`
 
-Retorna os empréstimos ativos.
+Retorna `200` com os empréstimos ativos:
+
+```json
+[
+  { "book_id": 1, "title": "Clean Code", "user": "João" }
+]
+```
 
 ### `POST /loans`
 

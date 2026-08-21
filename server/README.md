@@ -8,12 +8,11 @@ apenas o enunciado do desafio entregue aos alunos.
 
 ## O que tem aqui
 
-- `app.py`: servidor Flask. Serve `index.html` e os endpoints `/api/groups`.
-- `index.html`: painel do professor (frontend com os seis widgets).
+- `app.py`: servidor Flask. Serve `index.html`, `config.html` e os endpoints `/api/groups`.
+- `index.html`: painel do professor (frontend com os seis widgets), pensado para ser projetado.
+- `config.html`: página simples para os alunos configurarem a URL do próprio grupo (veja "Página de configuração para os grupos" abaixo).
 - `data/groups.json`: arquivo real, atualizado pelo servidor. Contém, por
-  grupo, `id`, `name`, `url` atual e o `code` (código secreto de alteração).
-- `config/groups.example.json`: exemplo do formato usado em `data/groups.json`,
-  para referência de quem for gerar novos códigos.
+  grupo, `id`, `name` e a `url` atual.
 - `requirements.txt`: dependência do servidor (apenas Flask).
 
 ## Estrutura do projeto
@@ -56,9 +55,24 @@ O painel fica disponível em:
 http://localhost:8000
 ```
 
-O caminho de `data/groups.json` e de `index.html` é resolvido a partir da
-localização de `app.py`, então o comando funciona independente do diretório
-em que o terminal está.
+O caminho de `data/groups.json`, `index.html` e `config.html` é resolvido a
+partir da localização de `app.py`, então o comando funciona independente do
+diretório em que o terminal está.
+
+## Página de configuração para os grupos
+
+```text
+http://localhost:8000/config
+```
+
+Página separada do painel principal, para os próprios grupos acessarem e
+salvarem a URL da sua API — sem precisar montar a requisição `PUT` na mão
+nem ver o painel completo do professor. O aluno escolhe o grupo em um
+seletor, cola a URL e clica em "Salvar URL" (ou "Remover URL" para
+limpar). Ela usa os mesmos endpoints `/api/groups` descritos abaixo.
+
+Se o painel for publicado por um túnel HTTPS, essa mesma URL pública serve
+`/config` — basta trocar a porta 8000 pela URL do túnel.
 
 ## Executando as APIs de referência
 
@@ -80,14 +94,6 @@ python apis/grupo_6_tarefas.py       # porta 5006
 `apis/` e `run-apis.ps1` estão no `.gitignore`: são as soluções de
 referência e não devem ir para o repositório entregue aos alunos.
 
-## Antes da aula: definir os códigos de alteração
-
-Cada grupo recebe um código próprio, usado para salvar ou remover a URL da
-sua API pelo endpoint `/api/groups/{id}/url`. Antes da aula, edite
-`data/groups.json` e troque os valores de `code` por códigos únicos
-(veja o formato de referência em `config/groups.example.json`). Entregue a
-cada grupo apenas o código do seu próprio grupo.
-
 ## Endpoints
 
 ```http
@@ -96,25 +102,20 @@ PUT    /api/groups/{group_id}/url
 DELETE /api/groups/{group_id}/url
 ```
 
-`GET /api/groups` retorna a lista de grupos com `id`, `name` e `url`
-(o `code` nunca é exposto).
+`GET /api/groups` retorna a lista de grupos com `id`, `name` e `url`.
 
 `PUT /api/groups/{group_id}/url` espera o corpo:
 
 ```json
-{ "url": "https://api-do-grupo.trycloudflare.com", "code": "codigo-do-grupo" }
+{ "url": "https://api-do-grupo.trycloudflare.com" }
 ```
 
-Retorna `200` com o grupo atualizado, `400` se faltar `url` ou `code`,
-`403` se o código não bater e `404` se o grupo não existir.
+Retorna `200` com o grupo atualizado, `400` se faltar `url` e `404` se o
+grupo não existir. Não há autenticação: qualquer grupo pode salvar a URL
+de qualquer widget — a expectativa é que cada grupo mexa só no seu.
 
-`DELETE /api/groups/{group_id}/url` espera o corpo:
-
-```json
-{ "code": "codigo-do-grupo" }
-```
-
-Limpa a URL salva. Mesmas regras de validação do `PUT`.
+`DELETE /api/groups/{group_id}/url` limpa a URL salva. Retorna `200` com
+o grupo atualizado, ou `404` se o grupo não existir.
 
 ## Concorrência e persistência
 
@@ -140,7 +141,7 @@ navegador a partir do painel.
 ## Observações
 
 - Os dados das APIs de referência são perdidos quando o servidor é reiniciado.
-- Não há autenticação de usuário; apenas o código de alteração protege a URL de cada grupo no painel.
+- Não há autenticação nem código de alteração: qualquer pessoa com acesso ao painel pode editar a URL de qualquer grupo.
 - As APIs em `apis/` são implementações de referência. Para a atividade, remova ou mantenha fora do repositório entregue aos alunos os arquivos das soluções.
 - As URLs configuradas no painel ficam salvas em `server/data/groups.json`, compartilhadas entre todos que acessam o painel (não é `localStorage` por navegador).
 - Um painel HTTPS só pode chamar APIs publicadas por HTTPS.

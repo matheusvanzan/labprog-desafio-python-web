@@ -15,6 +15,7 @@ from flask import Flask, jsonify, request, send_from_directory
 BASE_DIR = Path(__file__).resolve().parent
 DATA_FILE = BASE_DIR / 'data' / 'groups.json'
 INDEX_FILE = BASE_DIR / 'index.html'
+CONFIG_FILE = BASE_DIR / 'config.html'
 
 app = Flask(__name__)
 
@@ -46,13 +47,17 @@ def find_group(groups, group_id):
 
 
 def public_group(group):
-    """Remove o código de alteração antes de expor o grupo no /api/groups."""
     return {'id': group['id'], 'name': group['name'], 'url': group.get('url')}
 
 
 @app.get('/')
 def index():
     return send_from_directory(BASE_DIR, INDEX_FILE.name)
+
+
+@app.get('/config')
+def config():
+    return send_from_directory(BASE_DIR, CONFIG_FILE.name)
 
 
 @app.get('/api/groups')
@@ -65,20 +70,15 @@ def list_groups():
 def update_group_url(group_id):
     payload = request.get_json(silent=True) or {}
     url = (payload.get('url') or '').strip()
-    code = (payload.get('code') or '').strip()
 
     if not url:
         return jsonify({'error': 'O campo "url" é obrigatório.'}), 400
-    if not code:
-        return jsonify({'error': 'O campo "code" é obrigatório.'}), 400
 
     with write_lock:
         groups = load_groups()
         group = find_group(groups, group_id)
         if group is None:
             return jsonify({'error': 'Grupo não encontrado.'}), 404
-        if code != group.get('code'):
-            return jsonify({'error': 'Código de alteração inválido.'}), 403
 
         group['url'] = url
         save_groups(groups)
@@ -88,19 +88,11 @@ def update_group_url(group_id):
 
 @app.delete('/api/groups/<int:group_id>/url')
 def clear_group_url(group_id):
-    payload = request.get_json(silent=True) or {}
-    code = (payload.get('code') or '').strip()
-
-    if not code:
-        return jsonify({'error': 'O campo "code" é obrigatório.'}), 400
-
     with write_lock:
         groups = load_groups()
         group = find_group(groups, group_id)
         if group is None:
             return jsonify({'error': 'Grupo não encontrado.'}), 404
-        if code != group.get('code'):
-            return jsonify({'error': 'Código de alteração inválido.'}), 403
 
         group['url'] = None
         save_groups(groups)
