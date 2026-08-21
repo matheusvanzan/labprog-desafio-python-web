@@ -48,6 +48,10 @@ Todas as APIs devem:
 - permitir CORS para a origem do painel (use `flask-cors`);
 - manter os dados em memória: não é necessário banco de dados nem
   persistência em arquivo;
+- começar já com alguns dados de exemplo (mock) cadastrados em memória
+  (uns 3 a 5 registros), seguindo o formato definido em "Campos dos
+  objetos" do seu contrato. Sem isso, o widget aparece vazio assim que o
+  professor conecta a API, antes de qualquer aluno interagir com ela;
 - usar os nomes de campos **exatamente** como especificados no contrato do
   grupo (maiúsculas/minúsculas incluídas);
 - usar os códigos de status HTTP indicados em cada rota;
@@ -73,6 +77,10 @@ interface nem precisar de nenhum ajuste no frontend.
 
 <details>
 <summary><strong>Grupo 1: Loja virtual</strong></summary>
+
+Uma lojinha simples: lista os produtos disponíveis e mantém um carrinho de
+compras. O widget deixa adicionar produtos ao carrinho, ver o total,
+remover um item ou esvaziar o carrinho inteiro.
 
 `GET /health` deve responder com `"group": 1` e `"api": "store"`.
 
@@ -155,6 +163,10 @@ Esvazia o carrinho e retorna sua representação vazia com `200`.
 
 <details>
 <summary><strong>Grupo 2: Restaurante</strong></summary>
+
+Um sistema de pedidos de restaurante: lista o cardápio e permite criar um
+pedido vinculado a uma mesa. O widget também acompanha os pedidos abertos
+e deixa avançar o status de preparo de cada um.
 
 `GET /health` deve responder com `"group": 2` e o valor de `api` combinado para este grupo.
 
@@ -269,6 +281,10 @@ Estados: `received`, `preparing`, `ready` e `delivered`. Não é permitido volta
 <details>
 <summary><strong>Grupo 3: Agenda</strong></summary>
 
+Uma agenda de consultas: mostra os horários disponíveis por profissional e
+data, permite marcar uma consulta para um paciente e cancelar consultas já
+marcadas.
+
 `GET /health` deve responder com `"group": 3` e o valor de `api` combinado para este grupo.
 
 **Campos dos objetos**
@@ -359,6 +375,10 @@ Cancela o agendamento e retorna `204`. Agendamento inexistente retorna `404`.
 <details>
 <summary><strong>Grupo 4: Biblioteca</strong></summary>
 
+Um sistema de biblioteca: lista o catálogo de livros com a disponibilidade
+de cada um, permite emprestar um livro disponível para um usuário e
+devolvê-lo depois.
+
 `GET /health` deve responder com `"group": 4` e o valor de `api` combinado para este grupo.
 
 **Campos dos objetos**
@@ -421,6 +441,10 @@ Remove o empréstimo e torna o livro disponível. Empréstimo inexistente retorn
 <details>
 <summary><strong>Grupo 5: Estoque</strong></summary>
 
+Um controle de estoque: lista os produtos cadastrados com a quantidade
+disponível, permite cadastrar um produto novo e registrar entradas ou
+retiradas de unidades.
+
 `GET /health` deve responder com `"group": 5` e o valor de `api` combinado para este grupo.
 
 **Campos dos objetos**
@@ -469,6 +493,10 @@ Retira unidades e retorna o produto atualizado. Estoque insuficiente retorna `40
 
 <details>
 <summary><strong>Grupo 6: Quadro de tarefas</strong></summary>
+
+Um quadro Kanban de tarefas: lista as tarefas organizadas em três colunas
+(a fazer, em andamento, concluída), permite criar uma tarefa nova, mover
+entre colunas e excluir.
 
 `GET /health` deve responder com `"group": 6` e o valor de `api` combinado para este grupo.
 
