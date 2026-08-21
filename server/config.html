@@ -59,7 +59,7 @@
       $('#group-list').innerHTML = groups.map(group => `
         <div class="group-card" data-group="${group.id}">
           <p class="group-title">Grupo ${group.id} · ${group.name}</p>
-          <p class="current-url">${group.url ? `URL atual: ${group.url}` : `Nenhuma URL salva ainda — o painel usa ${defaultUrls[group.id]} até alguém salvar uma URL.`}</p>
+          <p class="current-url">${group.url ? `URL atual: ${group.url}` : `Nenhuma URL salva ainda, o painel usa ${defaultUrls[group.id]} até alguém salvar uma URL.`}</p>
           <div class="row">
             <input class="url-input" placeholder="${defaultUrls[group.id]}" value="${group.url || ''}">
             <button class="btn save-button">Salvar</button>

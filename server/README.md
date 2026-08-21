@@ -66,13 +66,13 @@ http://localhost:8000/config
 ```
 
 Página separada do painel principal, para os próprios grupos acessarem e
-salvarem a URL da sua API — sem precisar montar a requisição `PUT` na mão
+salvarem a URL da sua API, sem precisar montar a requisição `PUT` na mão
 nem ver o painel completo do professor. O aluno escolhe o grupo em um
 seletor, cola a URL e clica em "Salvar URL" (ou "Remover URL" para
 limpar). Ela usa os mesmos endpoints `/api/groups` descritos abaixo.
 
 Se o painel for publicado por um túnel HTTPS, essa mesma URL pública serve
-`/config` — basta trocar a porta 8000 pela URL do túnel.
+`/config`: basta trocar a porta 8000 pela URL do túnel.
 
 ## Executando as APIs de referência
 
@@ -112,7 +112,7 @@ DELETE /api/groups/{group_id}/url
 
 Retorna `200` com o grupo atualizado, `400` se faltar `url` e `404` se o
 grupo não existir. Não há autenticação: qualquer grupo pode salvar a URL
-de qualquer widget — a expectativa é que cada grupo mexa só no seu.
+de qualquer widget, a expectativa é que cada grupo mexa só no seu.
 
 `DELETE /api/groups/{group_id}/url` limpa a URL salva. Retorna `200` com
 o grupo atualizado, ou `404` se o grupo não existir.

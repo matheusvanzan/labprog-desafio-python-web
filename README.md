@@ -13,42 +13,32 @@ Implementar, em um único arquivo Python, uma API Flask que:
 - siga exatamente o contrato do seu grupo (nomes de campos, rotas, métodos
   HTTP e códigos de status);
 - mantenha os dados em memória (sem banco de dados);
-- rode localmente e depois seja publicada em uma URL HTTPS pública.
+- rode localmente e depois seja publicada em uma URL pública.
 
 Cada grupo deve seguir **apenas o contrato do seu próprio grupo**, na seção
-correspondente mais abaixo — não é necessário, nem justo, olhar a
+correspondente mais abaixo: não é necessário, nem justo, olhar a
 implementação dos outros grupos.
 
 ## Como a dinâmica funciona
 
-1. O professor mostra o painel funcionando com uma implementação de
-   referência, para todo mundo entender o que precisa ser entregue.
-2. Cada grupo recebe o contrato da sua API.
-3. O grupo implementa a API em um único arquivo Python, com os dados em
-   memória.
-4. O grupo testa a API localmente (por exemplo, com a biblioteca
-   `requests` — veja o exemplo em `exemplo/`).
-5. O grupo publica a porta local em uma URL HTTPS: rodando na mesma rede
-   local do painel, ou usando algum serviço de túnel/DNS que exponha a
-   porta publicamente (pesquise as opções disponíveis).
+1. Cada grupo implementa a API em um único arquivo Python, seguindo o
+   contrato do seu grupo, com os dados em memória. Teste localmente antes
+   (por exemplo, com a biblioteca `requests`, veja o exemplo em
+   `exemplo/`). Use `flask-cors` para aceitar chamadas do painel.
+2. Publique a porta local em uma URL pública: na mesma rede do painel, ou
+   com algum serviço de túnel/DNS (pesquise as opções disponíveis).
+3. Salve essa URL na página `/config` do painel:
 
-   As implementações usam `flask-cors`, portanto aceitam chamadas do
-   painel. Para restringir a origem:
+   ![Página /config, com um campo de URL por grupo](docs/img/pagina-config.png)
 
-   ```python
-   CORS(app, origins=['https://dominio-do-painel.example'])
-   ```
+4. O professor abre o widget do seu grupo no painel, projetado para a
+   turma, e usa a miniaplicação normalmente:
 
-6. O grupo salva essa URL na página `/config` do painel (escolhe o
-   próprio grupo em um seletor e cola a URL) — ou apenas informa a URL ao
-   professor, que cola no widget correspondente.
+   ![Painel principal com o widget da Loja virtual conectado](docs/img/painel-principal.png)
 
-7. O professor abre o widget do grupo no painel, projetado para a turma, e
-   usa a miniaplicação normalmente: cadastra produtos, cria pedidos,
-   agenda horários etc., dependendo do sistema do grupo.
-8. Qualquer erro de integração (rota errada, campo faltando, status
-   incorreto, CORS bloqueado) aparece imediatamente na área **Última
-   requisição** do painel — é assim que o contrato é validado na prática.
+5. Qualquer erro de integração (rota errada, campo faltando, status
+   incorreto, CORS bloqueado) aparece na hora na área "Última requisição"
+   do painel: é assim que o contrato é validado na prática.
 
 ## Regras gerais (valem para todos os grupos)
 
@@ -56,7 +46,7 @@ Todas as APIs devem:
 
 - receber e devolver JSON;
 - permitir CORS para a origem do painel (use `flask-cors`);
-- manter os dados em memória — não é necessário banco de dados nem
+- manter os dados em memória: não é necessário banco de dados nem
   persistência em arquivo;
 - usar os nomes de campos **exatamente** como especificados no contrato do
   grupo (maiúsculas/minúsculas incluídas);
@@ -376,7 +366,7 @@ Aceita `status` como filtro.
 ```json
 {
   "title": "Publicar servidor",
-  "description": "Criar o túnel HTTPS"
+  "description": "Publicar a API em uma URL pública"
 }
 ```
 
