@@ -71,7 +71,8 @@ ponta: listar dados, criar registros, atualizar status e tratar os erros
 esperados (`400`, `404`, `409`, conforme o contrato) sem quebrar a
 interface nem precisar de nenhum ajuste no frontend.
 
-## Grupo 1: Loja virtual
+<details>
+<summary><strong>Grupo 1: Loja virtual</strong></summary>
 
 `GET /health` deve responder com `"group": 1` e `"api": "store"`.
 
@@ -121,7 +122,10 @@ Remove o produto e retorna o carrinho atualizado com `200`. Item inexistente ret
 
 Esvazia o carrinho e retorna sua representação vazia com `200`.
 
-## Grupo 2: Restaurante
+</details>
+
+<details>
+<summary><strong>Grupo 2: Restaurante</strong></summary>
 
 `GET /health` deve responder com `"group": 2` e o valor de `api` combinado para este grupo.
 
@@ -200,7 +204,10 @@ Entrada:
 
 Estados: `received`, `preparing`, `ready` e `delivered`. Não é permitido voltar para um estado anterior. Conflito retorna `409`.
 
-## Grupo 3: Agenda
+</details>
+
+<details>
+<summary><strong>Grupo 3: Agenda</strong></summary>
 
 `GET /health` deve responder com `"group": 3` e o valor de `api` combinado para este grupo.
 
@@ -266,7 +273,10 @@ Horário ocupado retorna `409`.
 
 Cancela o agendamento e retorna `204`. Agendamento inexistente retorna `404`.
 
-## Grupo 4: Biblioteca
+</details>
+
+<details>
+<summary><strong>Grupo 4: Biblioteca</strong></summary>
 
 `GET /health` deve responder com `"group": 4` e o valor de `api` combinado para este grupo.
 
@@ -306,7 +316,10 @@ Retorna `201`. Livro indisponível retorna `409`.
 
 Remove o empréstimo e torna o livro disponível. Empréstimo inexistente retorna `404`.
 
-## Grupo 5: Estoque
+</details>
+
+<details>
+<summary><strong>Grupo 5: Estoque</strong></summary>
 
 `GET /health` deve responder com `"group": 5` e o valor de `api` combinado para este grupo.
 
@@ -342,7 +355,10 @@ Adiciona unidades ao estoque e retorna o produto atualizado.
 
 Retira unidades e retorna o produto atualizado. Estoque insuficiente retorna `409`.
 
-## Grupo 6: Quadro de tarefas
+</details>
+
+<details>
+<summary><strong>Grupo 6: Quadro de tarefas</strong></summary>
 
 `GET /health` deve responder com `"group": 6` e o valor de `api` combinado para este grupo.
 
@@ -383,3 +399,5 @@ Estados permitidos: `todo`, `doing` e `done`.
 ### `DELETE /tasks/{id}`
 
 Exclui a tarefa e retorna `204`. Tarefa inexistente retorna `404`.
+
+</details>
