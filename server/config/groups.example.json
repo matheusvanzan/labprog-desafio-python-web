@@ -1,0 +1,8 @@
+[
+  { "id": 1, "name": "Loja virtual", "url": null, "code": "TROQUE-ESTE-CODIGO-1" },
+  { "id": 2, "name": "Restaurante", "url": null, "code": "TROQUE-ESTE-CODIGO-2" },
+  { "id": 3, "name": "Agenda", "url": null, "code": "TROQUE-ESTE-CODIGO-3" },
+  { "id": 4, "name": "Biblioteca", "url": null, "code": "TROQUE-ESTE-CODIGO-4" },
+  { "id": 5, "name": "Estoque", "url": null, "code": "TROQUE-ESTE-CODIGO-5" },
+  { "id": 6, "name": "Tarefas", "url": null, "code": "TROQUE-ESTE-CODIGO-6" }
+]

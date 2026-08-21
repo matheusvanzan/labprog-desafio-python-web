@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Python Web Lab</title>
+  <style>
+    :root {
+      --blue: #1261d8;
+      --blue-dark: #0848aa;
+      --blue-soft: #edf5ff;
+      --green: #168a4a;
+      --green-soft: #eaf8f0;
+      --amber: #c77b00;
+      --amber-soft: #fff7e8;
+      --red: #d93939;
+      --red-soft: #fff0f0;
+      --ink: #172033;
+      --muted: #657087;
+      --line: #dce2ec;
+      --surface: #ffffff;
+      --background: #f5f7fb;
+      --shadow: 0 8px 30px rgba(26, 55, 100, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--ink); background: var(--background); }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .topbar { height: 76px; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; color: white; background: linear-gradient(135deg, var(--blue-dark), var(--blue)); box-shadow: 0 4px 14px rgba(8, 72, 170, .2); }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 10px; background: white; color: var(--blue); font-weight: 900; font-size: 20px; }
+    .brand h1 { margin: 0; font-size: 23px; }
+    .brand p { margin: 3px 0 0; opacity: .85; font-size: 13px; }
+    .live { padding: 9px 14px; border: 1px solid rgba(255,255,255,.35); border-radius: 9px; font-size: 13px; }
+    .live::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: #49df85; }
+    .layout { min-height: calc(100vh - 76px); display: grid; grid-template-columns: 310px 1fr; }
+    .sidebar { padding: 22px 18px; border-right: 1px solid var(--line); background: white; }
+    .sidebar h2 { margin: 0; font-size: 20px; }
+    .sidebar-subtitle { margin: 4px 0 18px; color: var(--muted); font-size: 13px; }
+    .group-list { display: grid; gap: 10px; }
+    .group-card { width: 100%; padding: 14px; display: grid; grid-template-columns: 38px 1fr; gap: 11px; text-align: left; color: var(--ink); border: 1px solid var(--line); border-radius: 10px; background: white; transition: .15s ease; }
+    .group-card:hover { border-color: #a8c4ee; transform: translateY(-1px); }
+    .group-card.active { border: 2px solid var(--blue); background: var(--blue-soft); box-shadow: 0 5px 14px rgba(18,97,216,.1); }
+    .group-number { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; color: var(--blue); background: #eef4ff; font-weight: 800; }
+    .active .group-number { color: white; background: var(--blue); }
+    .group-name { font-size: 14px; font-weight: 700; }
+    .group-status { margin-top: 6px; display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #aab2bf; }
+    .dot.connected { background: #21ad61; }
+    .dot.error { background: var(--red); }
+    .dot.waiting { background: #f1a21b; }
+    .sidebar-note { margin-top: 20px; padding: 14px; border-radius: 10px; color: #325075; background: #f0f6ff; font-size: 12px; line-height: 1.5; }
+    main { min-width: 0; padding: 22px; }
+    .page-head { margin-bottom: 15px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .page-title { display: flex; align-items: center; gap: 12px; }
+    .page-icon { width: 46px; height: 46px; display: grid; place-items: center; border: 1px solid #cbdaf1; border-radius: 12px; background: var(--blue-soft); font-size: 22px; }
+    .page-title h2 { margin: 0; font-size: 21px; }
+    .page-title p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .badge { padding: 9px 13px; border-radius: 9px; color: var(--muted); background: #edf0f5; font-size: 13px; font-weight: 700; }
+    .badge.connected { color: var(--green); background: var(--green-soft); }
+    .badge.error { color: var(--red); background: var(--red-soft); }
+    .connection { margin-bottom: 15px; padding: 14px; display: grid; grid-template-columns: minmax(300px, 1.2fr) minmax(320px, 1fr); gap: 18px; border: 1px solid var(--line); border-radius: 12px; background: white; box-shadow: var(--shadow); }
+    label { display: block; margin-bottom: 6px; color: #3f4960; font-size: 12px; font-weight: 700; }
+    .url-row { display: flex; gap: 8px; }
+    input, select { width: 100%; padding: 10px 11px; color: var(--ink); border: 1px solid #cfd6e2; border-radius: 8px; background: white; outline: none; }
+    input:focus, select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(18,97,216,.1); }
+    .btn { padding: 9px 13px; border: 0; border-radius: 8px; color: white; background: var(--blue); font-weight: 700; }
+    .btn:hover { background: var(--blue-dark); }
+    .btn.secondary { color: var(--blue); border: 1px solid #b9cdf0; background: white; }
+    .btn.secondary:hover { background: var(--blue-soft); }
+    .btn.danger { color: var(--red); border: 1px solid #efb7b7; background: white; }
+    .btn.small { padding: 6px 9px; font-size: 12px; }
+    .endpoint-list { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 13px; align-content: center; }
+    .endpoint { display: flex; align-items: center; gap: 7px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
+    .endpoint::before { content: '○'; color: #9ba5b5; font-size: 15px; }
+    .endpoint.ok::before { content: '✓'; color: var(--green); font-weight: 900; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: 15px; }
+    .panel { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: white; box-shadow: var(--shadow); }
+    .panel-head { margin-bottom: 13px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .panel-head h3 { margin: 0; font-size: 16px; }
+    .muted { color: var(--muted); }
+    .grid { display: grid; gap: 12px; }
+    .product-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+    .product { overflow: hidden; border: 1px solid var(--line); border-radius: 10px; }
+    .product-image { height: 96px; display: grid; place-items: center; background: linear-gradient(135deg, #f3f6fb, #e6edf8); font-size: 44px; }
+    .product-body { padding: 12px; }
+    .product h4 { margin: 0 0 5px; }
+    .price { margin: 0 0 10px; color: var(--blue-dark); font-weight: 800; }
+    .split { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(330px, .85fr); gap: 15px; }
+    .list { display: grid; gap: 9px; }
+    .list-item { padding: 11px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid var(--line); border-radius: 9px; }
+    .list-item h4 { margin: 0 0 3px; font-size: 14px; }
+    .list-item p { margin: 0; color: var(--muted); font-size: 12px; }
+    .total { margin-top: 12px; padding-top: 12px; display: flex; justify-content: space-between; border-top: 1px solid var(--line); color: var(--blue-dark); font-size: 18px; font-weight: 800; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; }
+    .status-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .kanban { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .column { min-height: 260px; padding: 12px; border-radius: 10px; background: #f4f6fa; }
+    .column h4 { margin: 0 0 10px; color: #47536b; }
+    .task { margin-bottom: 9px; padding: 11px; border: 1px solid var(--line); border-radius: 8px; background: white; }
+    .task strong { display: block; margin-bottom: 4px; font-size: 13px; }
+    .task p { margin: 0 0 8px; color: var(--muted); font-size: 11px; }
+    .request-log { margin-top: 15px; display: grid; grid-template-columns: 240px 1fr; gap: 14px; }
+    .request-summary { padding: 13px; border-radius: 9px; background: #f6f8fb; font-size: 12px; line-height: 1.7; }
+    .method { padding: 3px 6px; border-radius: 5px; color: var(--green); background: var(--green-soft); font-family: ui-monospace, monospace; font-weight: 800; }
+    pre { min-height: 120px; margin: 0; padding: 13px; overflow: auto; border-radius: 9px; color: #e7eefc; background: #121c2e; font: 12px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .empty { padding: 30px; text-align: center; color: var(--muted); border: 1px dashed #cbd2df; border-radius: 9px; }
+    .toast { position: fixed; right: 22px; bottom: 22px; max-width: 380px; padding: 12px 15px; border-radius: 9px; color: white; background: #263247; box-shadow: 0 12px 30px rgba(0,0,0,.2); opacity: 0; transform: translateY(10px); pointer-events: none; transition: .2s; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @media (max-width: 1050px) { .layout { grid-template-columns: 250px 1fr; } .connection, .split { grid-template-columns: 1fr; } }
+    @media (max-width: 760px) { .layout { display: block; } .sidebar { border-right: 0; } .group-list { grid-template-columns: repeat(2, 1fr); } .kanban { grid-template-columns: 1fr; } .request-log { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-icon">&lt;/&gt;</div><div><h1>Python Web Lab</h1><p>Ambiente de APIs · Interação em tempo real</p></div></div>
+    <div class="live">Aula ao vivo</div>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <h2>APIs da Turma</h2>
+      <p class="sidebar-subtitle">6 grupos · Frontend compartilhado</p>
+      <div id="group-list" class="group-list"></div>
+      <div class="sidebar-note"><strong>Requisições ao vivo</strong><br>Os dados exibidos vêm diretamente da API configurada para cada grupo.</div>
+    </aside>
+    <main>
+      <div class="page-head">
+        <div class="page-title"><div id="page-icon" class="page-icon">🛍️</div><div><h2 id="page-name"></h2><p id="page-description"></p></div></div>
+        <span id="api-badge" class="badge">API não configurada</span>
+      </div>
+      <section class="connection">
+        <div>
+          <label>URL da API</label>
+          <div class="url-row"><input id="api-url" placeholder="https://sua-api.trycloudflare.com"><button id="connect-button" class="btn">Salvar e conectar</button></div>
+          <label style="margin-top: 12px">Código de alteração do grupo</label>
+          <div class="url-row"><input id="api-code" type="password" placeholder="Código fornecido ao grupo"><button id="clear-button" class="btn danger">Remover URL</button></div>
+        </div>
+        <div><label>Endpoints do contrato</label><div id="endpoint-list" class="endpoint-list"></div></div>
+      </section>
+      <div id="widget" class="workspace"></div>
+      <section class="panel request-log">
+        <div id="request-summary" class="request-summary"><strong>Última requisição</strong><br><span class="muted">Nenhuma requisição realizada.</span></div>
+        <pre id="response-view">A resposta da API aparecerá aqui.</pre>
+      </section>
+    </main>
+  </div>
+  <div id="toast" class="toast"></div>
+  <script>
+    const groups = [
+      { id: 1, name: 'Loja virtual', icon: '🛍️', description: 'Produtos e carrinho de compras', endpoints: ['GET /health', 'GET /products', 'GET /cart', 'POST /cart/items', 'DELETE /cart/items/{id}'] },
+      { id: 2, name: 'Restaurante', icon: '🍽️', description: 'Cardápio e acompanhamento de pedidos', endpoints: ['GET /health', 'GET /menu', 'GET /orders', 'POST /orders', 'PATCH /orders/{id}/status'] },
+      { id: 3, name: 'Agenda', icon: '📅', description: 'Horários e agendamentos de consultas', endpoints: ['GET /health', 'GET /slots', 'GET /appointments', 'POST /appointments', 'DELETE /appointments/{id}'] },
+      { id: 4, name: 'Biblioteca', icon: '📚', description: 'Catálogo, empréstimos e devoluções', endpoints: ['GET /health', 'GET /books', 'GET /loans', 'POST /loans', 'POST /returns'] },
+      { id: 5, name: 'Estoque', icon: '📦', description: 'Produtos, entradas e retiradas', endpoints: ['GET /health', 'GET /products', 'POST /products', 'POST /products/{id}/entries', 'POST /products/{id}/withdrawals'] },
+      { id: 6, name: 'Tarefas', icon: '✅', description: 'Quadro Kanban com fluxo de tarefas', endpoints: ['GET /health', 'GET /tasks', 'POST /tasks', 'PATCH /tasks/{id}', 'DELETE /tasks/{id}'] },
+    ];
+    const defaultUrls = { 1: 'http://127.0.0.1:5001', 2: 'http://127.0.0.1:5002', 3: 'http://127.0.0.1:5003', 4: 'http://127.0.0.1:5004', 5: 'http://127.0.0.1:5005', 6: 'http://127.0.0.1:5006' };
+    const state = { selected: 1, urls: {}, statuses: {}, lastResponse: null };
+
+    const $ = selector => document.querySelector(selector);
+    const money = value => Number(value || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[char]));
+    const currentGroup = () => groups.find(group => group.id === state.selected);
+    const baseUrl = () => (state.urls[state.selected] || '').replace(/\/$/, '');
+
+    function toast(message) {
+      const element = $('#toast'); element.textContent = message; element.classList.add('show');
+      setTimeout(() => element.classList.remove('show'), 2500);
+    }
+
+    async function loadGroupsFromServer() {
+      try {
+        const response = await fetch('/api/groups');
+        const data = await response.json();
+        data.forEach(group => { state.urls[group.id] = group.url || ''; });
+      } catch {
+        toast('Não foi possível carregar as URLs salvas no servidor.');
+      }
+    }
+
+    function renderSidebar() {
+      $('#group-list').innerHTML = groups.map(group => {
+        const status = state.statuses[group.id] || 'waiting';
+        const label = status === 'connected' ? 'Conectado' : status === 'error' ? 'Erro na API' : 'Aguardando conexão';
+        return `<button class="group-card ${state.selected === group.id ? 'active' : ''}" data-group="${group.id}"><span class="group-number">${group.id}</span><span><span class="group-name">Grupo ${group.id} · ${group.name}</span><span class="group-status"><span class="dot ${status}"></span>${label}</span></span></button>`;
+      }).join('');
+      document.querySelectorAll('[data-group]').forEach(button => button.addEventListener('click', () => selectGroup(Number(button.dataset.group))));
+    }
+
+    function renderHeader() {
+      const group = currentGroup();
+      $('#page-icon').textContent = group.icon;
+      $('#page-name').textContent = `Grupo ${group.id} · ${group.name}`;
+      $('#page-description').textContent = group.description;
+      $('#api-url').value = state.urls[group.id] || '';
+      $('#api-url').placeholder = defaultUrls[group.id];
+      $('#api-code').value = '';
+      $('#endpoint-list').innerHTML = group.endpoints.map(endpoint => `<span class="endpoint ${state.statuses[group.id] === 'connected' ? 'ok' : ''}">${endpoint}</span>`).join('');
+      const badge = $('#api-badge');
+      const status = state.statuses[group.id];
+      badge.className = `badge ${status || ''}`;
+      badge.textContent = status === 'connected' ? '● API conectada' : status === 'error' ? '● Erro na API' : 'API não verificada';
+    }
+
+    async function api(path, options = {}) {
+      const url = `${baseUrl()}${path}`;
+      const method = options.method || 'GET';
+      const start = performance.now();
+      try {
+        const response = await fetch(url, { ...options, headers: { 'Content-Type': 'application/json', ...(options.headers || {}) } });
+        const text = await response.text();
+        let data = null;
+        try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+        showResponse(method, path, response.status, data, Math.round(performance.now() - start));
+        if (!response.ok) throw new Error(data?.error || `HTTP ${response.status}`);
+        return data;
+      } catch (error) {
+        if (!state.lastResponse || state.lastResponse.path !== path) showResponse(method, path, 'Falha', { error: error.message }, Math.round(performance.now() - start));
+        throw error;
+      }
+    }
+
+    function showResponse(method, path, status, data, duration) {
+      state.lastResponse = { method, path, status };
+      const success = Number(status) >= 200 && Number(status) < 300;
+      $('#request-summary').innerHTML = `<strong>Última requisição</strong><br><br><span class="method">${method}</span> <code>${escapeHtml(path)}</code><br><strong style="color:${success ? 'var(--green)' : 'var(--red)'}">${status}</strong><br><span class="muted">${duration} ms</span>`;
+      $('#response-view').textContent = data === null ? '(sem conteúdo)' : typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+    }
+
+    async function connect() {
+      const url = $('#api-url').value.trim().replace(/\/$/, '');
+      const code = $('#api-code').value.trim();
+      if (!url) { toast('Informe a URL da API.'); return; }
+      if (!code) { toast('Informe o código de alteração do grupo.'); return; }
+
+      try {
+        const response = await fetch(`/api/groups/${state.selected}/url`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url, code }) });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+        state.urls[state.selected] = data.url || '';
+      } catch (error) {
+        toast(`Não foi possível salvar a URL: ${error.message}`);
+        return;
+      }
+
+      try {
+        await api('/health'); state.statuses[state.selected] = 'connected'; toast('API conectada com sucesso.');
+      } catch { state.statuses[state.selected] = 'error'; toast('URL salva, mas /health falhou. Verifique a URL e o CORS.'); }
+      renderSidebar(); renderHeader(); await renderWidget();
+    }
+
+    async function clearUrl() {
+      const code = $('#api-code').value.trim();
+      if (!code) { toast('Informe o código de alteração do grupo.'); return; }
+
+      try {
+        const response = await fetch(`/api/groups/${state.selected}/url`, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+        state.urls[state.selected] = '';
+        state.statuses[state.selected] = 'waiting';
+        toast('URL removida.');
+      } catch (error) {
+        toast(`Não foi possível remover a URL: ${error.message}`);
+        return;
+      }
+      renderSidebar(); renderHeader(); await renderWidget();
+    }
+
+    async function selectGroup(id) {
+      state.selected = id; renderSidebar(); renderHeader(); await renderWidget();
+    }
+
+    function widgetShell(title, content, actions = '') {
+      return `<section class="panel"><div class="panel-head"><h3>${title}</h3>${actions}</div>${content}</section>`;
+    }
+
+    async function renderWidget() {
+      $('#widget').innerHTML = widgetShell('Carregando', '<div class="empty">Consultando a API...</div>');
+      try {
+        if (state.selected === 1) await renderStore();
+        if (state.selected === 2) await renderRestaurant();
+        if (state.selected === 3) await renderAgenda();
+        if (state.selected === 4) await renderLibrary();
+        if (state.selected === 5) await renderInventory();
+        if (state.selected === 6) await renderTasks();
+      } catch (error) {
+        $('#widget').innerHTML = widgetShell('Não foi possível carregar o widget', `<div class="empty">${escapeHtml(error.message)}<br><br>Configure a URL da API e verifique o contrato.</div>`);
+      }
+    }
+
+    async function renderStore() {
+      const [products, cart] = await Promise.all([api('/products'), api('/cart')]);
+      const productCards = products.map((product, index) => `<article class="product"><div class="product-image">${['🎧','🎒','⌚','💻'][index % 4]}</div><div class="product-body"><h4>${escapeHtml(product.name)}</h4><p class="price">${money(product.price)}</p><button class="btn add-product" data-id="${product.id}">Adicionar</button></div></article>`).join('');
+      const cartItems = cart.items.length ? cart.items.map(item => `<div class="list-item"><div><h4>${escapeHtml(item.name)}</h4><p>${item.quantity} × ${money(item.unit_price)}</p></div><div><strong>${money(item.subtotal)}</strong> <button class="btn danger small remove-cart" data-id="${item.product_id}">Remover</button></div></div>`).join('') : '<div class="empty">O carrinho está vazio.</div>';
+      $('#widget').innerHTML = `<div class="split">${widgetShell('Produtos', `<div class="grid product-grid">${productCards}</div>`, '<button class="btn secondary small" id="refresh-store">Atualizar</button>')}${widgetShell(`Carrinho · ${cart.total_items} item(ns)`, `<div class="list">${cartItems}</div><div class="total"><span>Total</span><span>${money(cart.total_price)}</span></div>`, '<button class="btn danger small" id="clear-cart">Limpar</button>')}</div>`;
+      document.querySelectorAll('.add-product').forEach(button => button.onclick = async () => { await api('/cart/items', { method: 'POST', body: JSON.stringify({ product_id: Number(button.dataset.id), quantity: 1 }) }); await renderStore(); });
+      document.querySelectorAll('.remove-cart').forEach(button => button.onclick = async () => { await api(`/cart/items/${button.dataset.id}`, { method: 'DELETE' }); await renderStore(); });
+      $('#clear-cart').onclick = async () => { await api('/cart', { method: 'DELETE' }); await renderStore(); };
+      $('#refresh-store').onclick = renderStore;
+    }
+
+    async function renderRestaurant() {
+      const [menu, orders] = await Promise.all([api('/menu'), api('/orders')]);
+      const menuOptions = menu.map(item => `<option value="${item.id}">${escapeHtml(item.name)} · ${money(item.price)}</option>`).join('');
+      const orderList = orders.length ? orders.map(order => `<div class="list-item"><div><h4>Mesa ${order.table} · Pedido #${order.id}</h4><p>${order.items.map(item => `${item.quantity}× ${escapeHtml(item.name)}`).join(', ')} · ${money(order.total)}</p></div><div><strong>${order.status}</strong><div class="status-actions">${['preparing','ready','delivered'].map(status => `<button class="btn secondary small order-status" data-id="${order.id}" data-status="${status}">${status}</button>`).join('')}</div></div></div>`).join('') : '<div class="empty">Nenhum pedido criado.</div>';
+      const form = `<div class="form-grid"><div><label>Mesa</label><input id="order-table" type="number" value="1" min="1"></div><div><label>Item</label><select id="order-item">${menuOptions}</select></div><div><label>Quantidade</label><input id="order-quantity" type="number" value="1" min="1"></div><button id="create-order" class="btn">Criar pedido</button></div>`;
+      $('#widget').innerHTML = `${widgetShell('Novo pedido', form)}${widgetShell('Pedidos do restaurante', `<div class="list">${orderList}</div>`)}`;
+      $('#create-order').onclick = async () => { await api('/orders', { method: 'POST', body: JSON.stringify({ table: Number($('#order-table').value), items: [{ menu_item_id: Number($('#order-item').value), quantity: Number($('#order-quantity').value) }] }) }); await renderRestaurant(); };
+      document.querySelectorAll('.order-status').forEach(button => button.onclick = async () => { await api(`/orders/${button.dataset.id}/status`, { method: 'PATCH', body: JSON.stringify({ status: button.dataset.status }) }); await renderRestaurant(); });
+    }
+
+    async function renderAgenda() {
+      const appointments = await api('/appointments');
+      const list = appointments.length ? appointments.map(item => `<div class="list-item"><div><h4>${escapeHtml(item.patient)}</h4><p>${escapeHtml(item.professional)} · ${item.date} às ${item.time}</p></div><button class="btn danger small cancel-appointment" data-id="${item.id}">Cancelar</button></div>`).join('') : '<div class="empty">Nenhuma consulta agendada.</div>';
+      const today = new Date().toISOString().slice(0, 10);
+      const form = `<div class="form-grid"><div><label>Paciente</label><input id="appointment-patient" value="Carlos"></div><div><label>Profissional</label><select id="appointment-professional"><option>Dra. Ana</option><option>Dr. Bruno</option></select></div><div><label>Data</label><input id="appointment-date" type="date" value="${today}"></div><div><label>Horário</label><select id="appointment-time">${['09:00','10:00','11:00','14:00','15:00','16:00'].map(time => `<option>${time}</option>`).join('')}</select></div><button id="create-appointment" class="btn">Agendar</button></div>`;
+      $('#widget').innerHTML = `${widgetShell('Agendar consulta', form)}${widgetShell('Consultas agendadas', `<div class="list">${list}</div>`)}`;
+      $('#create-appointment').onclick = async () => { await api('/appointments', { method: 'POST', body: JSON.stringify({ patient: $('#appointment-patient').value, professional: $('#appointment-professional').value, date: $('#appointment-date').value, time: $('#appointment-time').value }) }); await renderAgenda(); };
+      document.querySelectorAll('.cancel-appointment').forEach(button => button.onclick = async () => { await api(`/appointments/${button.dataset.id}`, { method: 'DELETE' }); await renderAgenda(); });
+    }
+
+    async function renderLibrary() {
+      const [books, loans] = await Promise.all([api('/books'), api('/loans')]);
+      const bookList = books.map(book => `<div class="list-item"><div><h4>${escapeHtml(book.title)}</h4><p>${escapeHtml(book.author)} · ${book.available ? 'Disponível' : 'Emprestado'}</p></div>${book.available ? `<button class="btn small borrow-book" data-id="${book.id}">Emprestar</button>` : ''}</div>`).join('');
+      const loanList = loans.length ? loans.map(loan => `<div class="list-item"><div><h4>${escapeHtml(loan.title)}</h4><p>Com ${escapeHtml(loan.user)}</p></div><button class="btn secondary small return-book" data-id="${loan.book_id}">Devolver</button></div>`).join('') : '<div class="empty">Nenhum empréstimo ativo.</div>';
+      $('#widget').innerHTML = `<div class="split">${widgetShell('Catálogo', `<div class="list">${bookList}</div>`)}${widgetShell('Empréstimos', `<div><label>Nome do usuário</label><input id="loan-user" value="João"></div><div class="list" style="margin-top:12px">${loanList}</div>`)}</div>`;
+      document.querySelectorAll('.borrow-book').forEach(button => button.onclick = async () => { await api('/loans', { method: 'POST', body: JSON.stringify({ book_id: Number(button.dataset.id), user: $('#loan-user').value }) }); await renderLibrary(); });
+      document.querySelectorAll('.return-book').forEach(button => button.onclick = async () => { await api('/returns', { method: 'POST', body: JSON.stringify({ book_id: Number(button.dataset.id) }) }); await renderLibrary(); });
+    }
+
+    async function renderInventory() {
+      const products = await api('/products');
+      const list = products.map(product => `<div class="list-item"><div><h4>${escapeHtml(product.name)}</h4><p>${product.stock} unidade(s) em estoque</p></div><div class="status-actions"><input class="movement-quantity" data-id="${product.id}" type="number" value="1" min="1" style="width:70px"><button class="btn secondary small stock-entry" data-id="${product.id}">Entrada</button><button class="btn danger small stock-withdrawal" data-id="${product.id}">Retirada</button></div></div>`).join('');
+      const form = `<div class="form-grid"><div><label>Produto</label><input id="new-product-name" placeholder="Nome do produto"></div><div><label>Estoque inicial</label><input id="new-product-stock" type="number" value="0" min="0"></div><button id="create-product" class="btn">Cadastrar</button></div>`;
+      $('#widget').innerHTML = `${widgetShell('Cadastrar produto', form)}${widgetShell('Posição do estoque', `<div class="list">${list}</div>`)}`;
+      $('#create-product').onclick = async () => { await api('/products', { method: 'POST', body: JSON.stringify({ name: $('#new-product-name').value, stock: Number($('#new-product-stock').value) }) }); await renderInventory(); };
+      document.querySelectorAll('.stock-entry').forEach(button => button.onclick = () => stockMovement(button.dataset.id, 'entries'));
+      document.querySelectorAll('.stock-withdrawal').forEach(button => button.onclick = () => stockMovement(button.dataset.id, 'withdrawals'));
+    }
+
+    async function stockMovement(id, type) {
+      const quantity = Number(document.querySelector(`.movement-quantity[data-id="${id}"]`).value);
+      await api(`/products/${id}/${type}`, { method: 'POST', body: JSON.stringify({ quantity }) }); await renderInventory();
+    }
+
+    async function renderTasks() {
+      const tasks = await api('/tasks');
+      const columns = [['todo','A fazer'], ['doing','Em andamento'], ['done','Concluídas']].map(([status, label]) => `<section class="column"><h4>${label}</h4>${tasks.filter(task => task.status === status).map(task => `<article class="task"><strong>${escapeHtml(task.title)}</strong><p>${escapeHtml(task.description)}</p><div class="status-actions">${status !== 'todo' ? `<button class="btn secondary small move-task" data-id="${task.id}" data-status="${status === 'done' ? 'doing' : 'todo'}">←</button>` : ''}${status !== 'done' ? `<button class="btn secondary small move-task" data-id="${task.id}" data-status="${status === 'todo' ? 'doing' : 'done'}">→</button>` : ''}<button class="btn danger small delete-task" data-id="${task.id}">Excluir</button></div></article>`).join('')}</section>`).join('');
+      const form = `<div class="form-grid"><div><label>Título</label><input id="task-title" placeholder="Nova tarefa"></div><div><label>Descrição</label><input id="task-description" placeholder="Descrição curta"></div><button id="create-task" class="btn">Criar tarefa</button></div>`;
+      $('#widget').innerHTML = `${widgetShell('Nova tarefa', form)}${widgetShell('Quadro da turma', `<div class="kanban">${columns}</div>`)}`;
+      $('#create-task').onclick = async () => { await api('/tasks', { method: 'POST', body: JSON.stringify({ title: $('#task-title').value, description: $('#task-description').value }) }); await renderTasks(); };
+      document.querySelectorAll('.move-task').forEach(button => button.onclick = async () => { await api(`/tasks/${button.dataset.id}`, { method: 'PATCH', body: JSON.stringify({ status: button.dataset.status }) }); await renderTasks(); });
+      document.querySelectorAll('.delete-task').forEach(button => button.onclick = async () => { await api(`/tasks/${button.dataset.id}`, { method: 'DELETE' }); await renderTasks(); });
+    }
+
+    $('#connect-button').addEventListener('click', connect);
+    $('#clear-button').addEventListener('click', clearUrl);
+    $('#api-url').addEventListener('keydown', event => { if (event.key === 'Enter') connect(); });
+
+    async function init() {
+      await loadGroupsFromServer();
+      renderSidebar(); renderHeader(); await renderWidget();
+    }
+    init();
+  </script>
+</body>
+</html>

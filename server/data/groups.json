@@ -1,0 +1,8 @@
+[
+  { "id": 1, "name": "Loja virtual", "url": null, "code": "loja-2026" },
+  { "id": 2, "name": "Restaurante", "url": null, "code": "restaurante-2026" },
+  { "id": 3, "name": "Agenda", "url": null, "code": "agenda-2026" },
+  { "id": 4, "name": "Biblioteca", "url": null, "code": "biblioteca-2026" },
+  { "id": 5, "name": "Estoque", "url": null, "code": "estoque-2026" },
+  { "id": 6, "name": "Tarefas", "url": null, "code": "tarefas-2026" }
+]

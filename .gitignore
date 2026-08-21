@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Soluções de referência das APIs: não devem ser distribuídas aos alunos.
+apis/
+run-apis.ps1
