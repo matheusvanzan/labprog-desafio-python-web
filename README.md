@@ -19,15 +19,54 @@ Cada grupo deve seguir **apenas o contrato do seu próprio grupo**, na seção
 correspondente mais abaixo: não é necessário, nem justo, olhar a
 implementação dos outros grupos.
 
+## Preparando o ambiente
+
+O repositório já traz um `requirements.txt` com tudo que você precisa
+(Flask, flask-cors e requests). A partir da raiz do repositório:
+
+```bash
+python -m venv .venv
+```
+
+Windows PowerShell:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+Linux, macOS ou WSL:
+
+```bash
+source .venv/bin/activate
+```
+
+```bash
+pip install -r requirements.txt
+```
+
+Dê uma olhada em `exemplo/app.py` e `exemplo/main.py` para ver uma API
+Flask mínima funcionando e sendo testada com `requests`.
+
 ## Como a dinâmica funciona
 
 1. Cada grupo implementa a API em um único arquivo Python, seguindo o
    contrato do seu grupo, com os dados em memória. Teste localmente antes
-   (por exemplo, com a biblioteca `requests`, veja o exemplo em
-   `exemplo/`). Use `flask-cors` para aceitar chamadas do painel.
+   de publicar (por exemplo, com a biblioteca `requests`). Habilite o CORS
+   para o painel conseguir chamar sua API pelo navegador:
+
+   ```python
+   from flask import Flask
+   from flask_cors import CORS
+
+   app = Flask(__name__)
+   CORS(app)
+   ```
+
 2. Publique a porta local em uma URL pública: na mesma rede do painel, ou
    com algum serviço de túnel/DNS (pesquise as opções disponíveis).
-3. Salve essa URL na página `/config` do painel:
+3. Salve essa URL na página `/config` do painel. É a URL base da sua API
+   (por exemplo `https://grupo1.exemplo.com`), sem nenhum caminho como
+   `/products` ou `/health` no final:
 
    ![Página /config, com um campo de URL por grupo](docs/img/pagina-config.png)
 
@@ -54,7 +93,19 @@ Todas as APIs devem:
   professor conecta a API, antes de qualquer aluno interagir com ela;
 - usar os nomes de campos **exatamente** como especificados no contrato do
   grupo (maiúsculas/minúsculas incluídas);
-- usar os códigos de status HTTP indicados em cada rota;
+- usar os códigos de status HTTP indicados em cada rota. Quando uma rota
+  não tiver um status de sucesso explícito no contrato, use `200` (ou
+  `201` ao criar um recurso novo, `204` ao remover algo sem devolver
+  corpo: uma resposta `204` não tem corpo, mesmo a API "devolvendo JSON"
+  nas demais rotas);
+- retornar `404` ao referenciar pelo id um recurso que não existe, e
+  `400` quando faltar um campo obrigatório, o tipo estiver errado, ou o
+  valor estiver fora do conjunto permitido (por exemplo um `status` que
+  não é um dos estados listados no contrato). Toda quantidade recebida
+  deve ser um número inteiro maior que zero, senão também é `400`;
+- em respostas de erro, é opcional (mas recomendado) incluir
+  `{ "error": "mensagem" }` no corpo: o painel exibe essa mensagem quando
+  presente, e cai para uma mensagem genérica quando não houver;
 - implementar `GET /health`, respondendo:
 
   ```json
@@ -65,8 +116,8 @@ Todas as APIs devem:
   }
   ```
 
-  Troque `group` pelo número do seu grupo e `api` pelo nome combinado para
-  a sua API (indicado em cada contrato abaixo).
+  Troque `group` pelo número do seu grupo e `api` pelo nome definido no
+  contrato do seu grupo (indicado em cada contrato abaixo).
 
 ## Critério de sucesso
 
@@ -155,6 +206,12 @@ Exemplo: `POST /cart/items`. Entrada:
 
 Retorna o carrinho atualizado com `201`. Produto inexistente retorna `404`; quantidade inválida retorna `400`; estoque insuficiente retorna `409`.
 
+Se o produto já estiver no carrinho, some a `quantity` no mesmo `CartItem`
+em vez de criar um item duplicado (a verificação de estoque insuficiente
+considera a quantidade total resultante, incluindo o que já está no
+carrinho). O campo `stock` do `Product` não muda quando um item é
+adicionado ao carrinho: ele só representa o limite disponível.
+
 ### `DELETE /cart/items/{product_id}`
 
 Exemplo: `DELETE /cart/items/1` (remove o produto de id `1` do carrinho).
@@ -176,7 +233,7 @@ e deixa avançar o status de preparo de cada um.
 
 ![Widget do Grupo 2 (Restaurante) no painel](docs/img/grupo-2-restaurante.png)
 
-`GET /health` deve responder com `"group": 2` e o valor de `api` combinado para este grupo.
+`GET /health` deve responder com `"group": 2` e `"api": "restaurant"`.
 
 **Campos dos objetos**
 
@@ -285,7 +342,10 @@ Exemplo: `PATCH /orders/1/status` (atualiza o pedido de id `1`). Entrada:
 { "status": "preparing" }
 ```
 
-Estados: `received`, `preparing`, `ready` e `delivered`. Não é permitido voltar para um estado anterior. Conflito retorna `409`.
+Estados, em ordem: `received`, `preparing`, `ready` e `delivered`. É
+permitido avançar direto para qualquer estado à frente do atual, inclusive
+pulando estados intermediários (o painel permite isso), mas não voltar
+para um estado anterior; tentar voltar retorna `409`.
 
 </details>
 
@@ -298,7 +358,7 @@ marcadas.
 
 ![Widget do Grupo 3 (Agenda) no painel](docs/img/grupo-3-agenda.png)
 
-`GET /health` deve responder com `"group": 3` e o valor de `api` combinado para este grupo.
+`GET /health` deve responder com `"group": 3` e `"api": "agenda"`.
 
 **Campos dos objetos**
 
@@ -336,6 +396,11 @@ Aceita `date` e `professional` como query parameters. Exemplo:
   }
 ]
 ```
+
+`Slot` e `Appointment` são independentes: criar um agendamento não exige
+que o horário exista antes em `/slots`, e o painel não usa `/slots` para
+montar o formulário. O único conflito que importa para o contrato é entre
+`Appointment`s: duas consultas iguais em `professional` + `date` + `time`.
 
 ### `GET /appointments`
 
@@ -396,7 +461,7 @@ devolvê-lo depois.
 
 ![Widget do Grupo 4 (Biblioteca) no painel](docs/img/grupo-4-biblioteca.png)
 
-`GET /health` deve responder com `"group": 4` e o valor de `api` combinado para este grupo.
+`GET /health` deve responder com `"group": 4` e `"api": "library"`.
 
 **Campos dos objetos**
 
@@ -468,7 +533,7 @@ retiradas de unidades.
 
 ![Widget do Grupo 5 (Estoque) no painel](docs/img/grupo-5-estoque.png)
 
-`GET /health` deve responder com `"group": 5` e o valor de `api` combinado para este grupo.
+`GET /health` deve responder com `"group": 5` e `"api": "inventory"`.
 
 **Campos dos objetos**
 
@@ -531,7 +596,7 @@ entre colunas e excluir.
 
 ![Widget do Grupo 6 (Tarefas) no painel](docs/img/grupo-6-tarefas.png)
 
-`GET /health` deve responder com `"group": 6` e o valor de `api` combinado para este grupo.
+`GET /health` deve responder com `"group": 6` e `"api": "tasks"`.
 
 **Campos dos objetos**
 
